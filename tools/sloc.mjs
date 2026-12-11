@@ -9,7 +9,7 @@ function count(root, entries) {
     const dir = path.join(root, entry);
     const files = fs.statSync(dir).isDirectory() ? fs.readdirSync(dir, { recursive: true }).map(f => path.join(entry, f)) : [entry];
     for (const file of files) {
-      if (!/\.(?:njk|astro|[cm]?js|css|yml)$/.test(file) || file.split(path.sep).includes("PT-Sans")) continue;
+      if (!/\.(?:pug|njk|astro|[cm]?js|css|yml)$/.test(file) || file.split(path.sep).includes("PT-Sans")) continue;
       let style = false;
       for (const line of fs.readFileSync(path.join(root, file), "utf8").split(/\r?\n/)) {
         const s = line.trim();

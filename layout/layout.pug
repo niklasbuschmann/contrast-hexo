@@ -1,0 +1,39 @@
+include mixins
+- const title = page.title || page.tag || page.category || (page.__post && 'Untitled')
+doctype html
+html(lang=page.lang || config.language)
+  head
+    meta(charset='utf-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
+    title= title ? title + ' | ' + config.title : config.title
+    meta(name='author', content=page.author || config.author)
+    meta(name='description', content=page.description || config.description)
+    if theme.favicon
+      link(rel='icon', href=url_for(theme.favicon))
+    link(rel='canonical', href=full_url_for(page.path))
+    link(rel='alternate', type='application/atom+xml', href=url_for('feed.xml'), title=config.title)
+    link(rel='stylesheet', href=url_for('assets/' + theme.style + '.css'))
+    link(rel='stylesheet', href=url_for('assets/PT-Sans/index.css'))
+    link(rel='stylesheet', href=url_for('assets/hexo.css'))
+    if page.math || body.includes('class="katex')
+      link(rel='stylesheet', href=url_for('assets/katex/katex.min.css'))
+    script(type='module', src=url_for('assets/utils.js'))
+  body
+    header.hover
+      h1: a(href=url_for('/'))= config.title
+      if theme.navigation.length
+        nav: +links(theme.navigation)
+      if theme.external.length
+        nav: +links(theme.external)
+    dialog#search(data-search-url=url_for('search.json'), aria-label='Search posts')
+      main.search
+        header
+          svg(width='1.3em', height='1.3em', aria-hidden='true')
+            use(href=url_for('assets/fontawesome/icons.svg') + '#search')
+          input.search(type='search', aria-label='Search', placeholder='Search', autofocus)
+        div(aria-label='Search results')
+    != body
+    if theme.footer.length
+      footer.hover
+        div= config.description
+        nav: +links(theme.footer)

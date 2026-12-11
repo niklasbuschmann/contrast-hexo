@@ -1,0 +1,7 @@
+include mixins
+each post in page.posts
+  article
+    +heading(post)
+    != contrast_excerpt(post)
+    footer.button: a(href=url_for(post.path)) read more
++pagination()

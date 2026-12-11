@@ -1,0 +1,8 @@
+link(rel='stylesheet', href=url_for('assets/404.css'))
+main.not-found
+  .not-found-inner
+    .not-found-cover(aria-hidden='true'): i.not-found-compass
+    div
+      h1 Page not found
+      p This page may have moved, or the link may be out of date.
+      p.button: a(href=url_for('/')) Back to home

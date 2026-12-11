@@ -1,0 +1,17 @@
+include mixins
+main
+  if page.tag || page.category
+    +heading({ title: page.tag || page.category, path: page.path })
+  else
+    +heading(page)
+  nav.archive
+    each post, index in (Array.isArray(page.posts) ? page.posts : page.posts.toArray())
+      if index
+        hr
+      article
+        header
+          h2: a(href=url_for(post.path))= post.title || 'Untitled'
+          +stamp(post)
+        if post.description
+          span= post.description
+  +pagination()
