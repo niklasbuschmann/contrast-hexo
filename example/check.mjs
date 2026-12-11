@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 const read = file => readFileSync("public/" + file, "utf8");
 const index = JSON.parse(read("search.json"));
 assert.deepEqual(index.map(p => p.title), ["HTML in Markdown", "Welcome to Hexo", "Markdown examples", "Advanced examples"]);
+assert.ok(index[0].content.includes("This paragraph appears only in the full article"));
 assert.deepEqual(index[0].tags, ["markdown"]);
 assert.deepEqual(index[0].categories, ["examples"]);
 const home = read("index.html"), post = read("blog/components/index.html");
@@ -28,4 +29,7 @@ for (const file of ["feed.xml", "rss.xml", "sitemap.xml"]) {
   const xml = read(file);
   for (const post of index) assert.ok(xml.includes("https://example.org" + post.url));
 }
-console.log("Verified four posts, excerpts, navigation, Pug layouts, Markdown, KaTeX, Hexo highlighting, search, archive, 404, feeds and sitemap.");
+assert.match(read("feed.xml"), /<content type="html">/);
+assert.match(read("rss.xml"), /<content:encoded>/);
+for (const name of ["feed.xml", "rss.xml"]) assert.ok(read(name).includes("This paragraph appears only in the full article"));
+console.log("Verified four posts, excerpts, navigation, Nunjucks layouts, Markdown, KaTeX, Hexo highlighting, search, archive, 404, feeds and sitemap.");

@@ -1,0 +1,19 @@
+{% import "macros.njk" as ui with context %}
+<article>
+  {{ ui.heading(page.title or "Untitled", page.description, page.hero, page.path, page.date if page.__post) }}
+  {% if page.__post and page.updated and page.updated.valueOf() != page.date.valueOf() %}<p>Updated {{ date(page.updated) | escape }}</p>{% endif %}
+  {% for photo in page.photos %}<img src="{{ url_for(photo) | escape }}" alt="" loading="lazy">{% endfor %}
+  {{ contrast_content(page) | safe }}
+  {% for label, terms in {Categories: page.categories, Tags: page.tags} %}
+    {% if terms.length %}
+    <p>{{ label }} · {% for term in terms | toarray %}
+      {%- if contrast_has_route(term.path) %}<a href="{{ url_for(term.path) | escape }}">{{ term.name | escape }}</a>{% else %}{{ term.name | escape }}{% endif %}
+      {%- if not loop.last %}, {% endif %}
+    {%- endfor %}</p>
+    {% endif %}
+  {% endfor %}
+</article>
+{% if not theme.footer.length and (page.next or page.prev) %}<footer class="pagination">
+  {% if page.next %}<a rel="prev" href="{{ url_for(page.next.path) | escape }}"><small>PREVIOUS POST</small>{{ (page.next.title or "Untitled") | escape }}</a>{% endif %}
+  {% if page.prev %}<a rel="next" href="{{ url_for(page.prev.path) | escape }}"><small>NEXT POST</small>{{ (page.prev.title or "Untitled") | escape }}</a>{% endif %}
+</footer>{% endif %}

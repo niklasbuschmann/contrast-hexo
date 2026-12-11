@@ -1,0 +1,36 @@
+{% macro stamp(value) -%}
+  <time datetime="{{ date_xml(value) }}">{{ (contrast_date(value) if theme.date_format else date(value)) | escape }}</time>
+{%- endmacro %}
+
+{% macro heading(title, description, hero, path, published) %}
+  {% if hero %}<header class="hero">
+    <div><h1>{{ title | escape }}</h1>{% if description %}<p>{{ description | escape }}</p>{% endif %}</div>
+    <img src="{{ url_for(hero) | escape }}" alt="">
+  </header><hr>
+  {% else %}<header>
+    <h1><a href="{{ url_for(path) | escape }}">{{ title | escape }}</a></h1>
+    {% if published %}{{ stamp(published) }}{% endif %}
+  </header>{% endif %}
+{% endmacro %}
+
+{% macro menu(items) %}
+  {% if items.length %}<nav>
+  {% for item in items %}
+    {% set label = item.title or item[0] %}
+    {% set icon = item.icon or item[2] %}
+    {% set path = (config.archive_dir.replace(r/\/?$/, "/") if item.archive else item.url) or item[1] or "#" %}
+    {% set action = item.action in ["toggle", "search"] %}
+    <a href="{{ (("javascript:" + item.action + "()") if action else url_for(path)) | escape }}" aria-label="{{ label | escape }}">
+      {%- if icon -%}
+      <svg width="1em" height="1em" aria-hidden="true"><use href="{{ url_for('assets/fontawesome/icons.svg') | escape }}#{{ icon | escape }}"></use></svg>
+      {%- elif not action -%}{{ label | escape }}{%- endif -%}
+    </a>
+  {% endfor %}</nav>{% endif %}
+{% endmacro %}
+
+{% macro pagination() %}
+  {% if page.total > 1 %}
+    {% set dir = (config.index_generator.pagination_dir if page.__index) or config.pagination_dir %}
+    <nav class="pagination">{{ paginator({format: dir + "/%d/"}) | safe }}</nav>
+  {% endif %}
+{% endmacro %}

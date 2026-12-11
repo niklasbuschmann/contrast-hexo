@@ -1,0 +1,37 @@
+{% import "macros.njk" as ui with context %}
+{% set title = page.title or page.tag or page.category or ("Untitled" if page.__post) %}
+{% set isArchive = page.archive or (page.__index and config.archive_dir in ["/", ""]) %}
+{% if isArchive %}{% set title = theme.archive_title %}
+{% elif page.__index %}{% set title = "Home" %}{% endif %}
+<!doctype html>
+<html lang="{{ (page.lang or config.language) | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title | escape }} | {% endif %}{{ config.title | escape }}</title>
+  <meta name="author" content="{{ (page.author or config.author) | escape }}">
+  <meta name="description" content="{{ ((theme.archive_description if isArchive) or page.description or config.description) | escape }}">
+  {% if theme.favicon %}<link rel="icon" href="{{ url_for(theme.favicon) | escape }}">{% endif %}
+  <link rel="canonical" href="{{ full_url_for(page.path) | escape }}">
+  <link rel="alternate" type="application/atom+xml" href="{{ url_for('feed.xml') | escape }}" title="{{ config.title | escape }}">
+  <link rel="stylesheet" href="{{ url_for('assets/' + theme.style + '.css') | escape }}">
+  <link rel="stylesheet" href="{{ url_for('assets/PT-Sans/index.css') | escape }}">
+  <link rel="stylesheet" href="{{ url_for('assets/hexo.css') | escape }}">
+  {% if page.math or 'class="katex' in body %}<link rel="stylesheet" href="{{ url_for('assets/katex/katex.min.css') | escape }}">{% endif %}
+  <script type="module" src="{{ url_for('assets/utils.js') | escape }}"></script>
+</head>
+<body>
+  <header class="hover">
+    <h1><a href="{{ url_for('/') | escape }}">{{ config.title | escape }}</a></h1>
+    {{ ui.menu(theme.navigation) }}{{ ui.menu(theme.external) }}
+  </header>
+  <dialog id="search" data-search-url="{{ url_for('search.json') | escape }}" aria-label="Search posts">
+    <main class="search">
+      <header><svg width="1.3em" height="1.3em" aria-hidden="true"><use href="{{ url_for('assets/fontawesome/icons.svg') | escape }}#search"></use></svg><input class="search" type="search" aria-label="Search" placeholder="Search" autofocus></header>
+      <div aria-label="Search results"></div>
+    </main>
+  </dialog>
+  {{ body | safe }}
+  {% if theme.footer.length %}<footer class="hover"><div>{{ config.description | escape }}</div>{{ ui.menu(theme.footer) }}</footer>{% endif %}
+</body>
+</html>

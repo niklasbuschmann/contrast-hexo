@@ -1,17 +1,13 @@
 const { load } = require('cheerio')
-const { Feed } = require('feed')
-const paginate = require('hexo-pagination')
-const xml = require('xml')
+const generateFeed = require('hexo-generator-feed/lib/generator')
 const assets = require('../lib/assets.cjs')
-
-const clean = path => path.replace(/^\/+/, '').replace(/(^|\/)index\.html$/, '$1')
-const href = path => new URL(hexo.config.root + clean(path), hexo.config.url).href
-const titleOf = post => post.title || 'Untitled'
+const { config, extend, route } = hexo
+const archiveAtHome = !config.archive_dir.replace(/^\/+|\/+$/g, '')
 
 function articleHTML(post, content, mode) {
   const $ = load(content || '', null, false)
   const base = hexo.config.root.replace(/\/$/, '')
-  const permalink = new URL(href(post.path))
+  const permalink = new URL(config.root + post.path.replace(/^\/+/, ''), config.url)
   for (const attr of ['href', 'src', 'poster']) {
     $(`[${attr}]`).attr(attr, (_, value) => {
       if (!value) return value
@@ -35,49 +31,40 @@ hexo.extend.helper.register('contrast_date', date => new Intl.DateTimeFormat(hex
   ...hexo.theme.config.date_format, timeZone: hexo.config.timezone || undefined,
 }).format(date.valueOf()))
 
-hexo.extend.generator.register('contrast', ({ posts, pages }) => {
-  const { config } = hexo
-  const theme = hexo.theme.config
-  const home = href('')
-  const entries = posts.sort('-date').toArray()
-  const updated = new Date(entries.reduce((latest, post) => Math.max(latest, +(post.updated || post.date)), 0))
-  const feed = new Feed({ title: config.title, description: config.description || config.title,
-    author: { name: config.author }, language: config.language, id: home, link: home, updated,
-    copyright: config.author, feedLinks: { atom: home + 'feed.xml', rss: home + 'rss.xml' } })
-  const search = entries.map(post => {
-    const { permalink, date } = post
-    const title = titleOf(post)
+config.index_generator.layout = archiveAtHome ? 'archive' : 'index'
+if (config.archive_generator) Object.assign(config.archive_generator, { per_page: 0, yearly: false })
+Object.assign(config.sitemap, { path: 'sitemap.xml', tags: !!extend.generator.get('tag'), categories: !!extend.generator.get('category') })
+Object.assign(config.feed, { limit: 0, content: true, autodiscovery: false })
+
+// Run the installed generators together so a site-owned file can override any output.
+const pageGenerators = ['index', 'sitemap', ...(archiveAtHome ? [] : ['archive'])]
+  .map(name => extend.generator.get(name)).filter(Boolean)
+for (const name of ['index', 'archive', 'sitemap', 'atom', 'rss2']) extend.generator.register(name, () => [])
+
+extend.generator.register('contrast', async locals => {
+  const { posts, pages } = locals
+  const routes = await Promise.all(pageGenerators.map(generate => generate.call(hexo, locals)))
+  const feedItems = []
+  const search = posts.sort('-date').map(post => {
     const $ = articleHTML(post, post.content, 'feed')
-    feed.addItem({ title, id: permalink, link: permalink, published: date.toDate(), date: (post.updated || date).toDate(),
-      content: $.html(), author: [{ name: post.author || config.author }], description: post.description })
-    return { title, date, url: new URL(permalink).pathname, content: $.root().children().map((_, el) => $(el).prop('innerText')).get().join(' ').replace(/\s+/g, ' ').trim(),
-      tags: post.tags.map(tag => tag.name), categories: post.categories.map(category => category.name) }
+    const title = post.title || 'Untitled'
+    const { permalink, tags, categories, date } = post
+    // The feed template strips literal control characters, including preformatted line breaks.
+    const html = $.html().replace(/[\t\n\r]/g, char => `&#${char.charCodeAt(0)};`).replaceAll(']]>', ']]]]><![CDATA[>')
+    feedItems.push({ ...post, title, permalink, tags, categories, content: html })
+    const content = $.root().children().map((_, el) => $(el).prop('innerText')).get().join(' ').replace(/\s+/g, ' ').trim()
+    return { title, date, content, url: new URL(permalink).pathname, tags: tags.map(t => t.name), categories: categories.map(t => t.name) }
   })
-  const archive = clean(config.archive_dir).replace(/\/?$/, '/').replace(/^\/$/, '')
-  const header = { title: theme.archive_title, description: theme.archive_description, hero: theme.archive_hero }
-  const index = config.index_generator || {}
-  const format = (index.pagination_dir || config.pagination_dir) + '/%d/'
-  const routes = paginate('', entries, {
-    perPage: entries.length ? index.per_page ?? config.per_page : 0, format, layout: archive ? 'index' : 'archive',
-    data: { ...(archive ? { title: 'Home' } : header), paginationFormat: format },
-  })
-  if (archive) routes.push({ path: archive + 'index.html', layout: 'archive', data: { ...header, posts: entries } })
-  const documents = entries.concat(pages.toArray())
-  const hidden = new Set(['404.html', '500.html', ...documents.filter(p => p.sitemap === false).map(p => hexo.route.format(p.path))])
-  const dates = new Map(entries.map(post => [hexo.route.format(post.path), (post.updated || post.date).toISOString()]))
-  if (entries.length) dates.set('index.html', updated.toISOString())
-  function sitemap() {
-    const paths = hexo.route.list().filter(p => !hidden.has(p) && (p.endsWith('.html') || dates.has(p))).sort()
-    const urls = paths.map(p => ({ url: dates.has(p) ? [{ loc: href(p) }, { lastmod: dates.get(p) }] : [{ loc: href(p) }] }))
-    return xml({ urlset: [{ _attr: { xmlns: 'http://www.sitemaps.org/schemas/sitemap/0.9' } }, ...urls] })
+  const feedLocals = { posts: new posts.constructor(feedItems) }
+  for (const [type, path] of [['atom', 'feed.xml'], ['rss2', 'rss.xml']]) {
+    routes.push(generateFeed.call(hexo, feedLocals, type, path))
   }
-  routes.push(...assets(theme),
-    { path: 'sitemap.xml', data: sitemap },
-    { path: 'search.json', data: JSON.stringify(search) },
-    { path: 'feed.xml', data: feed.atom1() },
-    { path: 'rss.xml', data: feed.rss2() },
+  if (!posts.length) {
+    if (config.index_generator.per_page) routes.push({ path: config.index_generator.path || '', layout: config.index_generator.layout, data: { __index: true, posts: [] } })
+    if (!archiveAtHome && config.archive_generator?.enabled !== false) routes.push({ path: config.archive_dir.replace(/\/?$/, '/'), layout: 'archive', data: { archive: true, posts: [] } })
+  }
+  routes.push(...assets(hexo.theme.config), { path: 'search.json', data: JSON.stringify(search) },
     { path: '404.html', layout: '404', data: { title: 'Page not found' } })
-  const occupied = new Set(documents.map(page => clean(page.path)))
-  hexo.model('Asset').forEach(asset => occupied.add(clean(asset.path)))
-  return routes.filter(item => !occupied.has(clean(item.path)))
+  const owned = new Set([posts, pages, hexo.model('Asset')].flatMap(files => files.map(file => route.format(file.path))))
+  return routes.flat().filter(item => item && !owned.has(route.format(item.path)))
 })

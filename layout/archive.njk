@@ -1,0 +1,16 @@
+{% import "macros.njk" as ui with context %}
+<main>
+  {% if page.tag or page.category %}{{ ui.heading(page.tag or page.category, "", "", page.path) }}
+  {% else %}{{ ui.heading(theme.archive_title, theme.archive_description, theme.archive_hero, page.path) }}{% endif %}
+  <nav class="archive">
+  {% for post in page.posts | toarray %}
+    {% if not loop.first %}<hr>{% endif %}
+    <article>
+      <header><h2><a href="{{ url_for(post.path) | escape }}">{{ (post.title or "Untitled") | escape }}</a></h2>
+      {{ ui.stamp(post.date) }}</header>
+      {% if post.description %}<span>{{ post.description | escape }}</span>{% endif %}
+    </article>
+  {% endfor %}
+  </nav>
+  {{ ui.pagination() }}
+</main>

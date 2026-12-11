@@ -1,0 +1,9 @@
+{% import "macros.njk" as ui with context %}
+{% for post in page.posts | toarray %}
+  <article>
+    {{ ui.heading(post.title or "Untitled", post.description, post.hero, post.path, post.date) }}
+    {{ contrast_excerpt(post) | safe }}
+    <footer class="button"><a href="{{ url_for(post.path) | escape }}">read more</a></footer>
+  </article>
+{% endfor %}
+{{ ui.pagination() }}

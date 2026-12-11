@@ -1,7 +1,7 @@
 {
   "name": "contrast-hexo",
   "version": "2.0.0",
-  "description": "A compact Contrast blog theme for Hexo with Pug layouts, KaTeX, local search and full-text feeds.",
+  "description": "A compact Contrast blog theme for Hexo with Nunjucks layouts, KaTeX, local search and full-text feeds.",
   "license": "Unlicense",
   "files": [
     "_config.yml",
@@ -22,11 +22,11 @@
     "@fortawesome/free-solid-svg-icons": "5.15.4",
     "@traptitech/markdown-it-katex": "3.6.0",
     "cheerio": "1.2.0",
-    "feed": "6.0.0",
-    "hexo-pagination": "3.0.0",
-    "hexo-renderer-markdown-it": "7.1.1",
-    "hexo-renderer-pug": "3.0.0",
-    "xml": "1.0.1"
+    "hexo-generator-archive": "2.0.0",
+    "hexo-generator-feed": "3.0.0",
+    "hexo-generator-index": "4.0.0",
+    "hexo-generator-sitemap": "3.0.1",
+    "hexo-renderer-markdown-it": "7.1.1"
   },
   "devDependencies": {
     "hexo": "8.1.2",
