@@ -1,8 +1,38 @@
 const { load } = require('cheerio')
 const generateFeed = require('hexo-generator-feed/lib/generator')
-const assets = require('../lib/assets.cjs')
 const { config, extend, route } = hexo
 const archiveAtHome = !config.archive_dir.replace(/^\/+|\/+$/g, '')
+
+const { createReadStream, readdirSync } = require('node:fs')
+const { createRequire } = require('node:module')
+const { dirname, join } = require('node:path')
+
+import { fab } from "@fortawesome/free-brands-svg-icons";
+import { fas } from "@fortawesome/free-solid-svg-icons";
+
+function menuSymbols({ navigation, external, footer }) {
+  const selected = new Set([...navigation, ...external, ...footer].map(item => Array.isArray(item) ? item[2] : item.icon));
+  selected.add("search");
+  const symbols = {};
+  for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
+    if (!selected.has(iconName)) continue;
+    const [width, height, , , path] = icon;
+    symbols[iconName] = `<symbol id="${iconName}" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${path}"/></symbol>`;
+  }
+  return symbols;
+}
+
+function assets(theme) {
+  const katex = createRequire(require.resolve('@traptitech/markdown-it-katex'))
+  const dir = dirname(katex.resolve('katex/dist/katex.min.css'))
+  const files = ['katex.min.css', ...readdirSync(join(dir, 'fonts')).map(name => 'fonts/' + name)]
+  const routes = files.map(name => ({ path: 'assets/katex/' + name, data: () => createReadStream(join(dir, name)) }))
+  const credit = '<!-- Font Awesome Free 5.15.4 by @fontawesome, CC BY 4.0: https://fontawesome.com/license/free -->'
+  const symbols = [credit, ...Object.values(menuSymbols(theme))].join('\n')
+  routes.push({ path: 'assets/fontawesome/icons.svg', data: '<svg xmlns="http://www.w3.org/2000/svg">\n' + symbols + '\n</svg>' })
+  return routes
+}
+
 
 function articleHTML(post, content, mode) {
   const $ = load(content || '', null, false)
