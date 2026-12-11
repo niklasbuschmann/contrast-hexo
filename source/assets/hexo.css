@@ -2,12 +2,31 @@ article {
   overflow-wrap: anywhere;
 }
 
-.highlight .marked {
-  background: #57f6;
+figure.highlight {
+  background: light-dark(#41435d, #34384b);
+  color: #f0f2f7;
+  border-radius: 5px;
+  padding: .8em 1.2em;
+  overflow-x: auto;
+
+  table { display: table; max-width: none; }
+  tr:hover, pre { background: transparent; }
+  td { padding: 0; border: 0; }
+  pre { margin: 0; padding: 0; color: inherit; }
+  .gutter { padding-inline-end: 1.5em; text-align: end; color: #b7c1d1; user-select: none; }
+  figcaption { margin-bottom: .5em; }
+  figcaption a { margin-inline-start: .5em; color: inherit; text-decoration: underline; }
 }
 
-.highlight figcaption a {
-  margin-inline-start: .5em;
+:is(figure.highlight, pre code.highlight, pre code.hljs) {
+  :is(.comment, .quote, .hljs-comment, .hljs-quote) { color: #b7c1d1; }
+  :is(.keyword, .type, .selector-tag, .doctag, .hljs-keyword, .hljs-type, .hljs-selector-tag, .hljs-doctag) { color: #ffa6ad; }
+  :is(.title, .section, .hljs-title, .hljs-section) { color: #d7bcff; }
+  :is(.string, .regexp, .addition, .hljs-string, .hljs-regexp, .hljs-addition) { color: #b7e5b3; }
+  :is(.number, .literal, .attr, .attribute, .hljs-number, .hljs-literal, .hljs-attr, .hljs-attribute) { color: #aad9ff; }
+  :is(.built_in, .symbol, .name, .meta, .hljs-built_in, .hljs-symbol, .hljs-name, .hljs-meta) { color: #ffd297; }
+  :is(.deletion, .hljs-deletion) { color: #ffb1ab; }
+  .marked, mark { background: #57f6; color: inherit; }
 }
 
 nav.pagination {

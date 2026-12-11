@@ -19,6 +19,8 @@ const advanced = read("blog/advanced-examples/index.html");
 assert.match(advanced, /class="katex-display"/);
 assert.match(advanced, /class="highlight c"/);
 assert.match(advanced, /class="gutter"/);
+assert.match(advanced, /<span class="type">static<\/span>/);
+assert.doesNotMatch(advanced, /<figcaption><span>linenos<\/span>/);
 assert.ok(existsSync("public/assets/katex/fonts/KaTeX_Main-Regular.woff2"));
 assert.match(read("blog/index.html"), /class="archive"/);
 assert.match(read("404.html"), /Back to home/);

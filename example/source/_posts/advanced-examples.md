@@ -35,7 +35,7 @@ $$
 
 Fence code with three backticks and a language name for syntax highlighting.
 
-```c linenos
+```c line_number:true
 static void asyncEnabled(Dict* args, void* vAdmin, String* txid, struct Allocator* requestAlloc)
 {
     struct Admin* admin = Identity_check((struct Admin*) vAdmin);

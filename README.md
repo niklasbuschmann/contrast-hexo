@@ -44,7 +44,7 @@ Run `npx hexo clean` and `npx hexo generate`. The homepage uses `index_generator
 ## Writing and appearance
 
 - Write posts in `source/_posts/` and pages in their own directories under `source/`. Put `<!--more-->` at the excerpt boundary or use the default first rendered element. Create `source/about/index.md` for the default About link.
-- Markdown supports raw HTML, tables, syntax-highlighted code fences, inline math with `$...$`, and display math with `$$...$$`. Hexo controls code highlighting and line numbering. KaTeX renders at build time.
+- Markdown supports raw HTML, tables, syntax-highlighted code fences, inline math with `$...$`, and display math with `$$...$$`. For a numbered C block, write `c line_number:true` after the opening backticks. In older posts, replace the Shiki fence option `linenos` with `line_number:true`. KaTeX renders at build time.
 - Set `hero` to an image URL for an illustrated heading. The `photos` list displays a gallery in a post. Publish static images in `source/assets/`, or use Hexo's post asset folders and asset tags for post-local files.
 - Customize menus, archive fields, date formatting, and the footer in `_config.contrast.yml`. A footer menu replaces the previous/next post navigation. Font Awesome 5 menu icons are generated from the runtime dependencies.
 - The theme serves `search.json`, `feed.xml` (Atom), `rss.xml`, `sitemap.xml`, and `404.html`. If you use another feed or sitemap generator, give its output a separate path or disable the duplicate generator.
