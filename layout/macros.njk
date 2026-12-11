@@ -28,3 +28,13 @@
   {% endfor %}
   </nav>{% endif %}
 {% endmacro %}
+
+{% macro headerMenus() %}
+  {{ menu(theme.navigation) }}{{ menu(theme.external) }}
+{% endmacro %}
+
+{% macro pagination() %}
+  {% if page.total > 1 %}
+  <nav class="pagination">{{ paginator({format: page.paginationFormat or (config.pagination_dir + "/%d/")}) | safe }}</nav>
+  {% endif %}
+{% endmacro %}

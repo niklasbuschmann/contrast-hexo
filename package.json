@@ -26,6 +26,7 @@
     "esbuild": "0.28.2",
     "feed": "6.0.0",
     "hexo-front-matter": "4.2.1",
+    "hexo-pagination": "3.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rehype-katex": "7.0.1",

@@ -105,6 +105,7 @@ external:
 ```
 
 - The default stylesheet is `index.css`. Set `style: frame` or `style: minimal` to select an alternative. The color preference persists across visits.
+- Set `favicon` to a custom icon URL, or `false` to omit it.
 - Menu icons use Font Awesome 5 names. The build creates a sprite for the icons selected by the menus.
 - Add a `footer` menu to show the site description and footer links in place of post pagination.
 - Set `archive_title`, `archive_description`, and `archive_hero` to customize the archive. The theme’s `date_format` accepts `Intl.DateTimeFormat` options. The site’s `language` and `timezone` control date localization.
@@ -115,6 +116,8 @@ external:
 - Use Hexo’s `date`, `updated`, `permalink`, `tags`, and `categories` front matter. When migrating Contrast posts, change `pubDate` to `date` and `updatedDate` to `updated`. Put drafts in `source/_drafts/` or use `published: false`. Equal publication dates sort by ascending `weight`, then post path.
 - Markdown supports tables, raw HTML, KaTeX math, Shiki highlighting and code fences. Add `linenos` after the fence language to show line numbers. The homepage uses `<!--more-->` or the first rendered element. In MDX, use `{/*more*/}` on its own line.
 - Use `.mdx` for build-time React JSX/TSX imports and component CSS. Put helper files in an underscore-prefixed directory, as in `example/source/_posts/_components/`, so Hexo skips them when discovering posts. Use Hexo’s default `post_asset_folder: false` to mix Markdown and MDX posts. Astro components and hydration directives need equivalents.
+- The homepage honors `index_generator.per_page` (or `per_page`). Set it to `0` to show all posts.
+- For a gallery, list image URLs under `photos` in the post front matter.
 - Place public images in `source/assets/`. The `hero` field takes a URL for an illustration beside the heading. The `heroImage` field takes a local path relative to the post for a full-width image. Relative body images and local heroes receive dimensions. Raster images are emitted as WebP and SVGs retain their original format.
 - Feed entries include the full post with absolute links. The local search index covers titles, body text, categories and tags. Optional Hexo tag and category generators use the archive layout. Generated pages include canonical links and the sitemap follows the final HTML routes.
 - A site-owned `source/index.md` can replace the homepage. A static `source/feed.xml` can replace the Atom feed. The theme generates its other routes as usual.

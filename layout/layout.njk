@@ -4,22 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% set title = page.title or page.tag or page.category %}{% if title %}{{ title | escape }} | {% endif %}{{ config.title | escape }}</title>
+  <title>{% set title = page.title or page.tag or page.category or (page.__post and postTitle(page)) %}{% if title %}{{ title | escape }} | {% endif %}{{ config.title | escape }}</title>
   <meta name="description" content="{{ (page.description or config.description) | escape }}">
   <meta name="author" content="{{ (page.author or config.author) | escape }}">
   <meta name="generator" content="Hexo">
+  {% if theme.favicon %}<link rel="icon" href="{{ url_for(theme.favicon) | escape }}">{% endif %}
   <link rel="canonical" href="{{ canonical(page.path) | escape }}">
   <link rel="alternate" type="application/atom+xml" title="{{ config.title | escape }}" href="{{ route('/feed.xml') }}">
   <link rel="stylesheet" href="{{ route('/assets/') }}{{ theme.style | escape }}.css">
   <link rel="stylesheet" href="{{ route('/assets/PT-Sans/index.css') }}">
   {% if page.math or 'class="katex' in body %}<link rel="stylesheet" href="{{ route('/assets/katex/katex.min.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ route('/assets/hexo.css') }}">
   {{ contentHead(page) | safe }}
   <script type="module" src="{{ route('/assets/utils.js') }}"></script>
 </head>
 <body>
   <header class="hover">
     <h1><a href="{{ route('/') }}">{{ config.title | escape }}</a></h1>
-    {{ ui.menu(theme.navigation) }}{{ ui.menu(theme.external) }}
+    {{ fragment_cache("contrast:header-menus", ui.headerMenus) | safe }}
   </header>
   <dialog id="search" data-search-url="{{ route('/search.json') }}" aria-label="Search posts">
     <main class="search">
