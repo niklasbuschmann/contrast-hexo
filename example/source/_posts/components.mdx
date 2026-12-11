@@ -1,0 +1,17 @@
+---
+title: Components in a post
+date: 2017-04-01
+updated: 2017-04-02
+tags: [mdx]
+categories: [examples]
+description: An MDX component with its own stylesheet.
+---
+import Note from "./_components/Note.jsx"
+
+<Note>A component can contain **Markdown** and inline math such as $x^2$.</Note>
+
+{/*more*/}
+
+The note is rendered at build time. Its stylesheet is included on the post and the excerpt homepage.
+
+[Back to the archive](/blog/)

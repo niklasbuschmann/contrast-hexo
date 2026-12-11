@@ -1,0 +1,8 @@
+{% import "macros.njk" as ui with context %}
+{% for post in page.posts %}
+  <article>
+    {{ ui.heading(post.title, post.description, post.hero, post.path, post.date) }}
+    {{ postExcerpt(post) | safe }}
+    <footer class="button"><a href="{{ route(post.path) | escape }}">read more</a></footer>
+  </article>
+{% endfor %}

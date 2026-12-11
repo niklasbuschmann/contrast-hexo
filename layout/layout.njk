@@ -1,0 +1,33 @@
+{% import "macros.njk" as ui with context %}
+<!doctype html>
+<html lang="{{ config.language | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% set title = page.title or page.tag or page.category %}{% if title %}{{ title | escape }} | {% endif %}{{ config.title | escape }}</title>
+  <meta name="description" content="{{ (page.description or config.description) | escape }}">
+  <meta name="author" content="{{ (page.author or config.author) | escape }}">
+  <meta name="generator" content="Hexo">
+  <link rel="canonical" href="{{ canonical(page.path) | escape }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title | escape }}" href="{{ route('/feed.xml') }}">
+  <link rel="stylesheet" href="{{ route('/assets/') }}{{ theme.style | escape }}.css">
+  <link rel="stylesheet" href="{{ route('/assets/PT-Sans/index.css') }}">
+  {% if page.math or 'class="katex' in body %}<link rel="stylesheet" href="{{ route('/assets/katex/katex.min.css') }}">{% endif %}
+  {{ contentHead(page) | safe }}
+  <script type="module" src="{{ route('/assets/utils.js') }}"></script>
+</head>
+<body>
+  <header class="hover">
+    <h1><a href="{{ route('/') }}">{{ config.title | escape }}</a></h1>
+    {{ ui.menu(theme.navigation) }}{{ ui.menu(theme.external) }}
+  </header>
+  <dialog id="search" data-search-url="{{ route('/search.json') }}" aria-label="Search posts">
+    <main class="search">
+      <header><svg aria-hidden="true" width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="#57f" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" class="search" placeholder="Search" aria-label="Search posts" autofocus></header>
+      <div aria-label="Search results"></div>
+    </main>
+  </dialog>
+  {{ body | safe }}
+  {% if theme.footer.length %}<footer class="hover"><div>{{ config.description | escape }}</div>{{ ui.menu(theme.footer) }}</footer>{% endif %}
+</body>
+</html>

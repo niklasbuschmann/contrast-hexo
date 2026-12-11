@@ -1,0 +1,22 @@
+{% import "macros.njk" as ui with context %}
+<article>
+  {% set hero = heroImage(page) %}
+  {% if hero %}<img src="{{ hero.src | escape }}"{% if hero.width %} width="{{ hero.width }}" height="{{ hero.height }}"{% endif %} alt="">{% endif %}
+  {{ ui.heading(page.title, page.description, page.hero, page.path, page.date) }}
+  {% if page.updated and page.updated.valueOf() != page.date.valueOf() %}<p>Updated {{ ui.date(page.updated) }}</p>{% endif %}
+  {{ page.content | safe }}
+  {% set comments = theme.comments %}
+  {% if page.comments and (comments.issoUrl or comments.disqusShortname) %}
+    <hr>
+    {% if comments.issoUrl %}<div id="isso-thread"></div><script defer data-isso="{{ comments.issoUrl | escape }}" src="{{ comments.issoUrl.replace(r/\/$/, "") | escape }}/js/embed.min.js"></script>{% endif %}
+    {% if comments.disqusShortname %}<div id="disqus_thread"></div><script async src="https://{{ comments.disqusShortname | escape }}.disqus.com/embed.js"></script>{% endif %}
+    <noscript>Please enable JavaScript to view comments.</noscript>
+  {% endif %}
+</article>
+{% if not theme.footer.length %}
+  {% set neighbor = adjacent(page) %}
+  {% if neighbor.previous or neighbor.next %}<footer class="pagination">
+    {% if neighbor.previous %}<a rel="prev" href="{{ route(neighbor.previous.path) | escape }}"><small>PREVIOUS POST</small>{{ neighbor.previous.title | escape }}</a>{% endif %}
+    {% if neighbor.next %}<a rel="next" href="{{ route(neighbor.next.path) | escape }}"><small>NEXT POST</small>{{ neighbor.next.title | escape }}</a>{% endif %}
+  </footer>{% endif %}
+{% endif %}

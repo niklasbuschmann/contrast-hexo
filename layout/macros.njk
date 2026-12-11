@@ -1,0 +1,30 @@
+{% macro date(value) %}
+  <time datetime="{{ isoDate(value) }}">{{ displayDate(value) }}</time>
+{% endmacro %}
+
+{% macro heading(title, description, hero, href, published) %}
+  {% if hero %}
+  <header class="hero">
+    <div><h1>{{ title | escape }}</h1>{% if description %}<p>{{ description | escape }}</p>{% endif %}</div>
+    <img src="{{ assetUrl(hero) | escape }}" alt="">
+  </header>
+  <hr>
+  {% else %}
+  <header>
+    <h1><a href="{{ route(href) | escape }}">{{ title | escape }}</a></h1>
+    {% if published %}{{ date(published) }}{% endif %}
+  </header>
+  {% endif %}
+{% endmacro %}
+
+{% macro menu(items) %}
+  {% if items.length %}<nav>
+  {% for item in items %}
+    <a href="{{ menuUrl(item) | escape }}"{% if item.action or item.icon %} aria-label="{{ item.title | escape }}"{% endif %}>
+      {%- if item.icon -%}
+      <svg aria-hidden="true" width="1em" height="1em"><use href="{{ route('/assets/fontawesome/icons.svg') }}#{{ item.icon | escape }}"></use></svg>
+      {%- elif item.action != 'toggle' and item.action != 'search' -%}{{ item.title | escape }}{%- endif -%}
+    </a>
+  {% endfor %}
+  </nav>{% endif %}
+{% endmacro %}

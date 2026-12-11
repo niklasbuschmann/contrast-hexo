@@ -1,0 +1,17 @@
+{
+  "name": "contrast-hexo-example",
+  "private": true,
+  "scripts": {
+    "prepare": "node link-theme.mjs",
+    "build": "hexo generate",
+    "test": "npm run build && npm run build && node check.mjs",
+    "dev": "hexo server"
+  },
+  "hexo": { "version": "8.1.2" },
+  "dependencies": {
+    "hexo": "^8.1.2",
+    "hexo-cli": "^4.3.2",
+    "hexo-server": "^3.0.0",
+    "contrast-hexo": "file:.."
+  }
+}

@@ -1,0 +1,23 @@
+style: index
+date_format: { year: numeric, month: long, day: 2-digit }
+archive_title: Archive
+archive_description: A complete list of all blog articles.
+archive_hero: /assets/library.svg
+navigation:
+  - title: Archive
+    archive: true
+  - title: About
+    url: /about/
+external:
+  - title: Toggle color scheme
+    action: toggle
+  - title: GitHub
+    icon: github
+    url: https://github.com/niklasbuschmann
+  - title: Subscribe
+    icon: rss
+    url: /feed.xml
+  - title: Search posts
+    action: search
+footer: []
+comments: {}

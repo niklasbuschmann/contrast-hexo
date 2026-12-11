@@ -1,0 +1,26 @@
+@import "index.css";
+
+body {
+  & > * {
+    background: light-dark(#ffffff, #262836);
+    padding: clamp(1.5em, 4vw, 1.75em) max(1.5em, 22% - 6rem);
+    box-shadow:
+      0 -1px light-dark(rgba(130, 135, 150, 0.1), rgba(130, 135, 150, 0)) inset,
+      0 0 1em light-dark(rgba(130, 135, 150, 0.1), rgba(130, 135, 150, 0)),
+      0 0 0 1px light-dark(#ededf2, #383d51);
+  }
+
+  @media (min-width: 60em) {
+    background: light-dark(#f1f2fa, #212430);
+    padding: 1.5em calc(38% - 22rem);
+
+    & > :first-child {
+      border-radius: 6px 6px 0 0;
+    }
+
+    & > :nth-last-child(1 of header, main, article, footer) {
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+  }
+}

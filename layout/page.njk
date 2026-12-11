@@ -1,0 +1,5 @@
+{% import "macros.njk" as ui with context %}
+<article>
+  {{ ui.heading(page.title, page.description, page.hero, page.path) }}
+  {{ page.content | safe }}
+</article>
