@@ -22,13 +22,14 @@
   <script type="module" src="{{ url_for('assets/utils.js') | escape }}"></script>
 </head>
 <body>
+  <!-- Font Awesome Free 7.3.1 by @fontawesome, Copyright 2026 Fonticons, Inc., CC BY 4.0: https://fontawesome.com/license/free -->
   <header class="hover">
     <h1><a href="{{ url_for('/') | escape }}">{{ config.title | escape }}</a></h1>
     {{ ui.menu(theme.navigation) }}{{ ui.menu(theme.external) }}
   </header>
   <dialog id="search" data-search-url="{{ url_for('search.json') | escape }}" aria-label="Search posts">
     <main class="search">
-      <header><svg aria-hidden="true" width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="#57f" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input class="search" type="search" aria-label="Search" placeholder="Search" autofocus></header>
+      <header>{{ ui.magnify("1.3em", "#57f") }}<input class="search" type="search" aria-label="Search" placeholder="Search" autofocus></header>
       <div aria-label="Search results"></div>
     </main>
   </dialog>

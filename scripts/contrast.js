@@ -12,32 +12,19 @@ const { fas } = require('@fortawesome/free-solid-svg-icons')
 
 const icons = new Map()
 for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
-  const aliases = icon[2].filter(alias => typeof alias === 'string')
-  for (const name of [iconName, ...aliases]) icons.set(name, icon)
-}
-
-function menuSymbols({ navigation, external, footer }) {
-  const selected = new Set([...navigation, ...external, ...footer].map(item => item.icon || item[2]))
-  const symbols = []
-  for (const name of selected) {
-    if (!icons.has(name)) continue
-    const [width, height, , , path] = icons.get(name)
-    symbols.push(`<symbol id="${name}" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${path}"/></symbol>`)
+  const [width, height, aliases, , path] = icon
+  const svg = { width, height, path }
+  for (const name of [iconName, ...aliases]) {
+    if (typeof name === 'string') icons.set(name, svg)
   }
-  return symbols
 }
 
-function assets(theme) {
+function katexAssets() {
   const katex = createRequire(require.resolve('@traptitech/markdown-it-katex'))
   const dir = dirname(katex.resolve('katex/dist/katex.min.css'))
   const files = ['katex.min.css', ...readdirSync(join(dir, 'fonts')).map(name => 'fonts/' + name)]
-  const routes = files.map(name => ({ path: 'assets/katex/' + name, data: () => createReadStream(join(dir, name)) }))
-  const credit = '<!-- Font Awesome Free 7.3.1 by @fontawesome, Copyright 2026 Fonticons, Inc., CC BY 4.0: https://fontawesome.com/license/free -->'
-  const symbols = [credit, ...menuSymbols(theme)].join('\n')
-  routes.push({ path: 'assets/fontawesome/icons.svg', data: '<svg xmlns="http://www.w3.org/2000/svg">\n' + symbols + '\n</svg>' })
-  return routes
+  return files.map(name => ({ path: 'assets/katex/' + name, data: () => createReadStream(join(dir, name)) }))
 }
-
 
 function articleHTML(post, content, mode) {
   const $ = load(content || '', null, false)
@@ -61,7 +48,7 @@ hexo.extend.helper.register('contrast_excerpt', post => {
   const $ = articleHTML(post, post.excerpt || post.content, 'excerpt')
   return post.excerpt ? $.html() : $.html($.root().children().first())
 })
-hexo.extend.helper.register('contrast_has_icon', name => icons.has(name))
+hexo.extend.helper.register('contrast_icon', name => icons.get(name))
 hexo.extend.helper.register('contrast_has_route', path => Boolean(hexo.route.get(path)))
 hexo.extend.helper.register('contrast_date', date => new Intl.DateTimeFormat(hexo.config.language || 'en', {
   ...hexo.theme.config.date_format, timeZone: hexo.config.timezone || undefined,
@@ -101,7 +88,7 @@ extend.generator.register('contrast', async locals => {
     if (config.index_generator.per_page) routes.push({ path: config.index_generator.path || '', layout: config.index_generator.layout, data: { __index: true, posts: [] } })
     if (!archiveAtHome && config.archive_generator?.enabled !== false) routes.push({ path: config.archive_dir.replace(/\/?$/, '/'), layout: 'archive', data: { archive: true, posts: [] } })
   }
-  routes.push(...assets(hexo.theme.config), { path: 'search.json', data: JSON.stringify(search) },
+  routes.push(...katexAssets(), { path: 'search.json', data: JSON.stringify(search) },
     { path: '404.html', layout: '404', data: { title: 'Page not found' } })
   const owned = new Set([posts, pages, hexo.model('Asset')].flatMap(files => files.map(file => route.format(file.path))))
   return routes.flat().filter(item => item && !owned.has(route.format(item.path)))
