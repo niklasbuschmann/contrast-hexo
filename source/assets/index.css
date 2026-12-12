@@ -1,7 +1,7 @@
 body {
   font: calc(0.8rem + 0.2vw)/1.6 "PT Sans", system-ui, sans-serif;
-  background: light-dark(#ffffff, #242633);
-  color: light-dark(#0f0f15, #ffffff);
+  background: light-dark(#fff, #242633);
+  color: light-dark(#0f0f15, #fff);
   color-scheme: light dark;
   display: flex;
   flex-direction: column;
@@ -250,7 +250,7 @@ header.hero, .archive header {
 
   &:hover {
     background: light-dark(#41435d, #41465d);
-    text-decoration: none;
+    box-shadow: none;
   }
 }
 
@@ -294,14 +294,6 @@ header.hero, .archive header {
 
     &:last-of-type {
       border-bottom: none;
-    }
-
-    position: relative;
-
-    header a::after {
-      content: "";
-      position: absolute;
-      inset: 0;
     }
 
     &:hover {

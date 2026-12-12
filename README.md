@@ -4,12 +4,12 @@ Contrast is a Nunjucks theme for Hexo 8 with an excerpt homepage, archive, local
 
 ## Try the included blog
 
-From this repository, build and test the sample blog, then open the address printed by Hexo.
+From this repository, build the sample blog, then open the address printed by Hexo.
 
 ```sh
 cd example
-npm ci
-npm test
+npm install
+npm run build
 npm run dev
 ```
 
@@ -48,7 +48,7 @@ Run `npx hexo clean` and `npx hexo generate`. The homepage uses `index_generator
 - Set `hero` to an image URL for an illustrated heading. The `photos` list displays a gallery in a post. Publish static images in `source/assets/`, or use Hexo's post asset folders and asset tags for post-local files.
 - Customize menus, archive fields, date formatting, and the footer in `_config.contrast.yml`. A footer menu replaces the previous/next post navigation. Font Awesome 5 menu icons are generated from the runtime dependencies.
 - Hexo’s index and archive generators build the excerpt homepage and archive. Tagged and categorized archives appear when the site installs the corresponding Hexo generators.
-- The theme configures `hexo-generator-feed` for full-content Atom at `feed.xml` and RSS at `rss.xml`. Links inside entries resolve against the published post. Atom uses the site author and RSS omits item authors. Both feeds start with the first published post.
+- The theme configures `hexo-generator-feed` for full-content Atom at `feed.xml` and RSS at `rss.xml`. Both `description` and `content:encoded` carry the full article in RSS. Links inside entries resolve against the published post. Atom uses the site author and RSS omits item authors. Both feeds start with the first published post.
 - `hexo-generator-sitemap` lists the homepage, eligible posts and pages, and installed tag/category archives. Static HTML and pagination are outside its index. Set `sitemap: false` on a post or page to exclude it. An empty site with no posts or pages has no sitemap.
 - Local search uses `search.json`. The theme also supplies `404.html`. Site-owned pages and files can override the default outputs.
 
@@ -59,7 +59,7 @@ navigation:
   - { title: About, url: /about/ }
 external:
   - { title: Toggle color scheme, action: toggle }
-  - { title: Subscribe, icon: rss, url: /feed.xml }
+  - { title: Subscribe, icon: rss, url: /rss.xml }
   - { title: Search posts, action: search }
 footer: []
 ```

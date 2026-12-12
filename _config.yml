@@ -17,7 +17,7 @@ external:
     url: https://github.com/niklasbuschmann
   - title: Subscribe
     icon: rss
-    url: /feed.xml
+    url: /rss.xml
   - title: Search posts
     action: search
 footer: []

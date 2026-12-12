@@ -13,6 +13,7 @@
   <meta name="description" content="{{ ((theme.archive_description if isArchive) or page.description or config.description) | escape }}">
   {% if theme.favicon %}<link rel="icon" href="{{ url_for(theme.favicon) | escape }}">{% endif %}
   <link rel="canonical" href="{{ full_url_for(page.path) | escape }}">
+  <link rel="alternate" type="application/rss+xml" href="{{ url_for('rss.xml') | escape }}" title="{{ config.title | escape }}">
   <link rel="alternate" type="application/atom+xml" href="{{ url_for('feed.xml') | escape }}" title="{{ config.title | escape }}">
   <link rel="stylesheet" href="{{ url_for('assets/' + theme.style + '.css') | escape }}">
   <link rel="stylesheet" href="{{ url_for('assets/PT-Sans/index.css') | escape }}">
@@ -27,7 +28,7 @@
   </header>
   <dialog id="search" data-search-url="{{ url_for('search.json') | escape }}" aria-label="Search posts">
     <main class="search">
-      <header><svg width="1.3em" height="1.3em" aria-hidden="true"><use href="{{ url_for('assets/fontawesome/icons.svg') | escape }}#search"></use></svg><input class="search" type="search" aria-label="Search" placeholder="Search" autofocus></header>
+      <header><svg aria-hidden="true" width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="#57f" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input class="search" type="search" aria-label="Search" placeholder="Search" autofocus></header>
       <div aria-label="Search results"></div>
     </main>
   </dialog>

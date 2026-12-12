@@ -7,12 +7,11 @@ const { createReadStream, readdirSync } = require('node:fs')
 const { createRequire } = require('node:module')
 const { dirname, join } = require('node:path')
 
-import { fab } from "@fortawesome/free-brands-svg-icons";
-import { fas } from "@fortawesome/free-solid-svg-icons";
+const { fab } = require('@fortawesome/free-brands-svg-icons')
+const { fas } = require('@fortawesome/free-solid-svg-icons')
 
 function menuSymbols({ navigation, external, footer }) {
   const selected = new Set([...navigation, ...external, ...footer].map(item => Array.isArray(item) ? item[2] : item.icon));
-  selected.add("search");
   const symbols = {};
   for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
     if (!selected.has(iconName)) continue;
@@ -75,6 +74,8 @@ extend.generator.register('contrast', async locals => {
   const { posts, pages } = locals
   const routes = await Promise.all(pageGenerators.map(generate => generate.call(hexo, locals)))
   const feedItems = []
+  // The shared search script inserts snippets as HTML.
+  const searchText = text => text.replace(/&(?=#|\w+;)/g, '&amp;').replaceAll('<', '&lt;')
   const search = posts.sort('-date').map(post => {
     const $ = articleHTML(post, post.content, 'feed')
     const title = post.title || 'Untitled'
@@ -83,12 +84,12 @@ extend.generator.register('contrast', async locals => {
     const html = $.html().replace(/[\t\n\r]/g, char => `&#${char.charCodeAt(0)};`).replaceAll(']]>', ']]]]><![CDATA[>')
     feedItems.push({ ...post, title, permalink, tags, categories, content: html })
     const content = $.root().children().map((_, el) => $(el).prop('innerText')).get().join(' ').replace(/\s+/g, ' ').trim()
-    return { title, date, content, url: new URL(permalink).pathname, tags: tags.map(t => t.name), categories: categories.map(t => t.name) }
+    return { title: searchText(title), date, content: searchText(content), url: new URL(permalink).pathname.replaceAll("'", '%27').replaceAll('&', '&amp;'),
+      tags: tags.map(t => t.name), categories: categories.map(t => t.name) }
   })
-  const feedLocals = { posts: new posts.constructor(feedItems) }
-  for (const [type, path] of [['atom', 'feed.xml'], ['rss2', 'rss.xml']]) {
-    routes.push(generateFeed.call(hexo, feedLocals, type, path))
-  }
+  const feed = (type, path, items) => generateFeed.call(hexo, { posts: new posts.constructor(items) }, type, path)
+  routes.push(feed('atom', 'feed.xml', feedItems))
+  routes.push(feed('rss2', 'rss.xml', feedItems.map(post => ({ ...post, description: post.content }))))
   if (!posts.length) {
     if (config.index_generator.per_page) routes.push({ path: config.index_generator.path || '', layout: config.index_generator.layout, data: { __index: true, posts: [] } })
     if (!archiveAtHome && config.archive_generator?.enabled !== false) routes.push({ path: config.archive_dir.replace(/\/?$/, '/'), layout: 'archive', data: { archive: true, posts: [] } })

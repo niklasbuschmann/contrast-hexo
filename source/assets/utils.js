@@ -7,6 +7,8 @@ const color_icon = `<svg viewBox="0 0 24 24" style="width: 1.25rem; height: 1.25
   <g style="stroke:light-dark(transparent, currentColor)"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g>
 </svg>`;
 
+const $ = id => document.querySelector(id);
+
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('a[href="javascript:toggle()"]').forEach(element => element.innerHTML = color_icon);
   document.querySelectorAll('a[href="javascript:search()"]').forEach(element => element.innerHTML = search_icon);
@@ -20,55 +22,25 @@ window.toggle = () => {
   document.body.style.colorScheme = light ? 'dark' : 'light';
 };
 
-const dialog = document.querySelector("dialog#search");
-const input = dialog.querySelector("input");
-const results = dialog.querySelector("[aria-label='Search results']");
-const month = new Intl.DateTimeFormat(document.documentElement.lang || "en", { month: "short", year: "numeric", timeZone: "UTC" });
-let posts;
-
-function highlight(node, text, term) {
-  const index = text.toLowerCase().indexOf(term);
-  if (!term || index < 0) return node.append(text);
-  const mark = document.createElement("mark");
-  mark.textContent = text.slice(index, index + term.length);
-  node.append(text.slice(0, index), mark, text.slice(index + term.length));
-}
-
-function showResults() {
-  const term = input.value.toLowerCase().trim();
-  results.replaceChildren();
-  if (!term) return;
-  for (const post of posts) {
-    if (!post.text.includes(term)) continue;
-    const article = document.createElement("article");
-    const header = document.createElement("header"), link = document.createElement("a");
-    const time = document.createElement("time"), snippet = document.createElement("div");
-    link.href = post.url;
-    highlight(link, post.title, term);
-    time.dateTime = post.date;
-    time.textContent = month.format(new Date(post.date));
-    const start = Math.max(0, post.content.toLowerCase().indexOf(term) - 60);
-    highlight(snippet, post.content.slice(start, start + 180), term);
-    header.append(link, time);
-    article.append(header, snippet);
-    results.append(article);
-  }
-  if (!results.childElementCount) results.textContent = "No matching posts.";
-}
-
 window.search = async () => {
-  dialog.showModal();
-  try {
-    if (!posts) {
-      const response = await fetch(dialog.dataset.searchUrl);
-      if (!response.ok) throw Error(response.statusText);
-      posts = await response.json();
-      for (const post of posts) post.text = [post.title, post.content, ...post.tags, ...post.categories].join(" ").toLowerCase();
-    }
-    showResults();
-  } catch {
-    results.textContent = "Search is unavailable. Reopen search to retry.";
-  }
+  $('dialog').showModal();
+  const posts = JSON.parse(localStorage.posts || null) || await fetch($('dialog').dataset.searchUrl).then(response => response.json());
+  posts.forEach(post => post.text = [post.title, post.content].concat(post.categories || []).concat(post.tags || []).join(' ').toLowerCase());
+  $('dialog input').oninput = ({target}) => {
+    const term = target.value.toLowerCase().trim();
+    const mark = text => {
+      const start = text.toLowerCase().indexOf(term);
+      return start < 0 || !term ? text : text.replace(text.slice(start, start + term.length), '<mark>$&</mark>');
+    };
+    $('dialog main div').innerHTML = posts.filter(post => post.text.includes(term))
+      .map(({title, content, url, date}) => {
+        const start = Math.max(content.toLowerCase().indexOf(term) - 60, 0);
+        const excerpt = content.slice(start, start + 180);
+        return `<article onclick="window.location.href = '${url}'"><header><a>${mark(title)}</a><time datetime="${date}">${new Date(date).toLocaleDateString('en-US', {month: 'short', year: 'numeric'})}</time></header><div>${mark(excerpt)}</div></article>`;
+      })
+      .join('');
+  };
+  $('dialog').onclick = () => $('dialog').close();
+  $('dialog main').onclick = event => event.stopPropagation();
+  localStorage.posts = JSON.stringify(posts);
 };
-input.addEventListener("input", () => posts && showResults());
-dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
