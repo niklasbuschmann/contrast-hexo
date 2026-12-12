@@ -10,15 +10,21 @@ const { dirname, join } = require('node:path')
 const { fab } = require('@fortawesome/free-brands-svg-icons')
 const { fas } = require('@fortawesome/free-solid-svg-icons')
 
+const icons = new Map()
+for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
+  const aliases = icon[2].filter(alias => typeof alias === 'string')
+  for (const name of [iconName, ...aliases]) icons.set(name, icon)
+}
+
 function menuSymbols({ navigation, external, footer }) {
-  const selected = new Set([...navigation, ...external, ...footer].map(item => Array.isArray(item) ? item[2] : item.icon));
-  const symbols = {};
-  for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
-    if (!selected.has(iconName)) continue;
-    const [width, height, , , path] = icon;
-    symbols[iconName] = `<symbol id="${iconName}" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${path}"/></symbol>`;
+  const selected = new Set([...navigation, ...external, ...footer].map(item => item.icon || item[2]))
+  const symbols = []
+  for (const name of selected) {
+    if (!icons.has(name)) continue
+    const [width, height, , , path] = icons.get(name)
+    symbols.push(`<symbol id="${name}" viewBox="0 0 ${width} ${height}"><path fill="currentColor" d="${path}"/></symbol>`)
   }
-  return symbols;
+  return symbols
 }
 
 function assets(theme) {
@@ -26,8 +32,8 @@ function assets(theme) {
   const dir = dirname(katex.resolve('katex/dist/katex.min.css'))
   const files = ['katex.min.css', ...readdirSync(join(dir, 'fonts')).map(name => 'fonts/' + name)]
   const routes = files.map(name => ({ path: 'assets/katex/' + name, data: () => createReadStream(join(dir, name)) }))
-  const credit = '<!-- Font Awesome Free 5.15.4 by @fontawesome, CC BY 4.0: https://fontawesome.com/license/free -->'
-  const symbols = [credit, ...Object.values(menuSymbols(theme))].join('\n')
+  const credit = '<!-- Font Awesome Free 7.3.1 by @fontawesome, Copyright 2026 Fonticons, Inc., CC BY 4.0: https://fontawesome.com/license/free -->'
+  const symbols = [credit, ...menuSymbols(theme)].join('\n')
   routes.push({ path: 'assets/fontawesome/icons.svg', data: '<svg xmlns="http://www.w3.org/2000/svg">\n' + symbols + '\n</svg>' })
   return routes
 }
@@ -55,6 +61,7 @@ hexo.extend.helper.register('contrast_excerpt', post => {
   const $ = articleHTML(post, post.excerpt || post.content, 'excerpt')
   return post.excerpt ? $.html() : $.html($.root().children().first())
 })
+hexo.extend.helper.register('contrast_has_icon', name => icons.has(name))
 hexo.extend.helper.register('contrast_has_route', path => Boolean(hexo.route.get(path)))
 hexo.extend.helper.register('contrast_date', date => new Intl.DateTimeFormat(hexo.config.language || 'en', {
   ...hexo.theme.config.date_format, timeZone: hexo.config.timezone || undefined,

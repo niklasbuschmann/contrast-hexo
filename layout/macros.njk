@@ -21,7 +21,7 @@
     {% set path = (config.archive_dir.replace(r/\/?$/, "/") if item.archive else item.url) or item[1] or "#" %}
     {% set action = item.action in ["toggle", "search"] %}
     <a href="{{ (("javascript:" + item.action + "()") if action else url_for(path)) | escape }}" aria-label="{{ label | escape }}">
-      {%- if icon -%}
+      {%- if icon and contrast_has_icon(icon) -%}
       <svg width="1em" height="1em" aria-hidden="true"><use href="{{ url_for('assets/fontawesome/icons.svg') | escape }}#{{ icon | escape }}"></use></svg>
       {%- elif not action -%}{{ label | escape }}{%- endif -%}
     </a>
