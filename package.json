@@ -1,6 +1,6 @@
 {
   "name": "contrast-hexo",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "A compact Contrast blog theme for Hexo with Nunjucks layouts, KaTeX, local search and full-text feeds.",
   "license": "Unlicense",
   "files": [
