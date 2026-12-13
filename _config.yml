@@ -1,4 +1,4 @@
-style: index
+style: frame
 favicon: /assets/favicon.svg
 date_format: { year: numeric, month: long, day: 2-digit }
 archive_title: Archive

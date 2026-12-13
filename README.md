@@ -30,7 +30,7 @@ Run `npx hexo clean` and `npx hexo generate`. To update the theme, run `npm upda
 ## Settings
 
 - Set `archive_dir: blog` and `permalink: blog/:title/` for the starter’s URLs. Use `archive_dir: /` for an archive homepage or `per_page: 0` to show all posts.
-- Choose `index` (default), `frame` or `minimal` and edit the menus in [\_config.contrast.yml](https://github.com/niklasbuschmann/contrast-hexo-demo/blob/main/_config.contrast.yml). A footer menu replaces post navigation.
+- Choose `frame` (default), `index` or `minimal` and edit the menus in [\_config.contrast.yml](https://github.com/niklasbuschmann/contrast-hexo-demo/blob/main/_config.contrast.yml). A footer menu replaces post navigation.
 - Use [Akar icon names](https://icon-sets.iconify.design/akar-icons/) such as `icon: github-fill` or `icon: rss`. Unknown names display the link title.
 - Write Markdown posts in `source/_posts/`. Use `<!--more-->` to end an excerpt. By default, Hexo shows the first rendered element. Add pages such as `source/about/index.md` under `source/`.
 - Use `hero` for a heading image and `photos` for a gallery. Keep images in `source/assets/` or use Hexo’s post asset folders.
