@@ -35,7 +35,7 @@
       {%- elif href == "javascript:search()" -%}
       {{ magnify() }}
       {%- elif icon -%}
-      <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 {{ icon.width }} {{ icon.height }}" fill="currentColor"><path d="{{ icon.path }}"/></svg>
+      <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none">{{ icon | safe }}</svg>
       {%- else -%}{{ label | escape }}{%- endif -%}
     </a>
   {% endfor %}</nav>{% endif %}

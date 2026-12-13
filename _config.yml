@@ -13,7 +13,7 @@ external:
   - title: Toggle color scheme
     action: toggle
   - title: GitHub
-    icon: github
+    icon: github-fill
     url: https://github.com/niklasbuschmann
   - title: Subscribe
     icon: rss

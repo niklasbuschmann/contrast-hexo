@@ -6,18 +6,7 @@ const archiveAtHome = !config.archive_dir.replace(/^\/+|\/+$/g, '')
 const { createReadStream, readdirSync } = require('node:fs')
 const { createRequire } = require('node:module')
 const { dirname, join } = require('node:path')
-
-const { fab } = require('@fortawesome/free-brands-svg-icons')
-const { fas } = require('@fortawesome/free-solid-svg-icons')
-
-const icons = new Map()
-for (const { iconName, icon } of [...Object.values(fab), ...Object.values(fas)]) {
-  const [width, height, aliases, , path] = icon
-  const svg = { width, height, path }
-  for (const name of [iconName, ...aliases]) {
-    if (typeof name === 'string') icons.set(name, svg)
-  }
-}
+const { icons, aliases } = require('@iconify-json/akar-icons/icons.json')
 
 function katexAssets() {
   const katex = createRequire(require.resolve('@traptitech/markdown-it-katex'))
@@ -48,7 +37,11 @@ hexo.extend.helper.register('contrast_excerpt', post => {
   const $ = articleHTML(post, post.excerpt || post.content, 'excerpt')
   return post.excerpt ? $.html() : $.html($.root().children().first())
 })
-hexo.extend.helper.register('contrast_icon', name => icons.get(name))
+hexo.extend.helper.register('contrast_icon', name => {
+  const icon = icons[aliases[name]?.parent ?? name]
+  // Akar's clip paths duplicate the SVG viewport and reuse IDs across icons.
+  return icon?.body.replace(/<defs>.*?<\/defs>| clip-path="[^"]*"/g, '')
+})
 hexo.extend.helper.register('contrast_has_route', path => Boolean(hexo.route.get(path)))
 hexo.extend.helper.register('contrast_date', date => new Intl.DateTimeFormat(hexo.config.language || 'en', {
   ...hexo.theme.config.date_format, timeZone: hexo.config.timezone || undefined,

@@ -17,8 +17,7 @@
     "hexo": "^8.1.2"
   },
   "dependencies": {
-    "@fortawesome/free-brands-svg-icons": "7.3.1",
-    "@fortawesome/free-solid-svg-icons": "7.3.1",
+    "@iconify-json/akar-icons": "1.2.7",
     "@traptitech/markdown-it-katex": "3.6.0",
     "cheerio": "1.2.0",
     "hexo-generator-archive": "2.0.0",
